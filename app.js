@@ -25,6 +25,16 @@ const VALID_STATUSES = ['Not Started', 'In Progress', 'Completed'];
 // and puts it on req.body so we can use it in our routes.
 app.use(express.json());
 
+// CORS: lets a web page served from a different address/port (e.g. courses.html
+// opened with Live Server) call this API from the browser.
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204); // browser "preflight" check
+  next();
+});
+
 // =============================================================
 // 4. FILE HELPERS - the only functions that touch courses.json
 // =============================================================
@@ -286,7 +296,7 @@ app.use((err, req, res, next) => {
 // =============================================================
 ensureDataFile()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`CodeCraftHub API running at http://localhost:${PORT}`);
     });
   })
